@@ -168,6 +168,9 @@ void main() {
       expect(status.reason, 'deadline');
       final events = <BackgroundRuntimeState>[];
       runtime.setStateListener(events.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(events, hasLength(1));
+      expect(events.single.reason, 'deadline');
       await messenger.handlePlatformMessage(
         BackgroundRuntime.channel.name,
         const StandardMethodCodec().encodeMethodCall(
@@ -180,12 +183,28 @@ void main() {
         ),
         (_) {},
       );
-      expect(events, hasLength(1));
-      expect(events.single.reason, 'startFailed');
+      expect(events, hasLength(2));
+      expect(events.last.reason, 'startFailed');
       expect(runtime.enabled, isFalse);
       expect(runtime.failureReason, 'startFailed');
     },
   );
+
+  test('listener hydrates an already running Android service', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    messenger.setMockMethodCallHandler(
+      BackgroundRuntime.channel,
+      (call) async => call.method == 'status'
+          ? {'enabled': true, 'mode': 'native', 'deadlineEpochMs': null}
+          : true,
+    );
+    final events = <BackgroundRuntimeState>[];
+    runtime.setStateListener(events.add);
+    await Future<void>.delayed(Duration.zero);
+    expect(runtime.enabled, isTrue);
+    expect(events, hasLength(1));
+    expect(events.single.enabled, isTrue);
+  });
 
   test('missing native status remains unknown rather than enabled', () async {
     messenger.setMockMethodCallHandler(

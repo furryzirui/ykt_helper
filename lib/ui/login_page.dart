@@ -26,13 +26,20 @@ class _LoginPageState extends State<LoginPage> {
   DateTime? _expiresAt;
   Timer? _ticker;
   int _mode = 0;
-  bool _serverConfirmed = false;
+  bool _serverConfirmed = true;
   late RainServer _selectedServer;
 
   @override
   void initState() {
     super.initState();
-    _selectedServer = widget.controller.server;
+    // A fresh login always starts at the ordinary Rain Classroom deployment.
+    // The user can choose another deployment before confirming this login.
+    _selectedServer = RainServer.standard;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _serverConfirmed && _mode == 0) {
+        unawaited(_refreshQr());
+      }
+    });
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (_expiresAt != null && DateTime.now().isAfter(_expiresAt!)) {
         if (!_expired && mounted) {

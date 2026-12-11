@@ -643,6 +643,21 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
     } else if (foreground && initialized) {
       unawaited(_resumeClassroomWork(revision));
     }
+    if (!foreground &&
+        initialized &&
+        backgroundSupported &&
+        (settings.autoStartService || _serviceManuallyEnabled)) {
+      final wasPaused = !_automaticAllowed;
+      unawaited(
+        background.status().then((state) {
+          if (_disposed || state == null) return;
+          _runtimeStateChanged(state);
+          if (wasPaused && state.enabled && _automaticAllowed) {
+            unawaited(_resumeClassroomWork(revision));
+          }
+        }),
+      );
+    }
     _syncQuestionNotifications();
     _syncAssignmentNotifications();
   }
@@ -1522,6 +1537,7 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
             settings.iosBackgroundConsentMode ==
                 settings.backgroundMode.name) &&
         (_serviceManuallyEnabled || autoRequested);
+    final serviceWasEnabled = background.enabled;
     var okay = false;
     _serviceTransition = true;
     try {
@@ -1546,6 +1562,12 @@ class AppController extends ChangeNotifier with WidgetsBindingObserver {
       _serviceTransition = false;
     }
     if (_disposed || revision != _backgroundRevision) return;
+    if (needed && okay && !serviceWasEnabled && !_foreground && initialized) {
+      // A headless service can become ready while the Activity is already
+      // paused. Reconnect the classroom and restart its timers after the
+      // service state has been adopted.
+      unawaited(_resumeClassroomWork(_lifecycleRevision));
+    }
     final previousWarning = backgroundWarning;
     backgroundWarning =
         startupWarning ??

@@ -224,6 +224,22 @@ void main() {
     await _close(tester, controller);
   });
 
+  testWidgets('关闭自动答题时不显示 AI 请求间隔和重试次数', (tester) async {
+    final controller = _Controller(_Ai())
+      ..settings = AppSettings(autoAnswer: false);
+    await _show(tester, controller);
+    expect(_setting('field-aiRequestInterval'), findsNothing);
+    expect(_setting('field-aiMaxRetries'), findsNothing);
+    await tester.tap(_setting('auto-answer'));
+    await tester.pumpAndSettle();
+    expect(_setting('field-aiRequestInterval'), findsNothing);
+    await tester.tap(find.text('自定义 AI'));
+    await tester.pumpAndSettle();
+    expect(_setting('field-aiRequestInterval'), findsOneWidget);
+    expect(_setting('field-aiMaxRetries'), findsOneWidget);
+    await _close(tester, controller);
+  });
+
   testWidgets('确认期间其他设置变化使自动提交确认失效，不能复活开关', (tester) async {
     final controller = _Controller(_Ai())
       ..settings = AppSettings(autoAnswer: true);

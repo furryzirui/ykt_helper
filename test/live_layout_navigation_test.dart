@@ -187,6 +187,27 @@ Future<void> _mount(WidgetTester tester, Widget child, Size size) async {
 }
 
 void main() {
+  testWidgets('跟随教师翻页开关固定在课堂顶部', (tester) async {
+    final controller = _Controller(), live = _live();
+    controller.classrooms[live.lesson.id] = live;
+    await _mount(
+      tester,
+      LivePage(controller: controller, classroom: live),
+      const Size(390, 840),
+    );
+    expect(find.byKey(const ValueKey('follow-teacher-bar')), findsOneWidget);
+    await tester.dragFrom(
+      tester.getTopLeft(find.byKey(const ValueKey('live-slide-feed'))) +
+          const Offset(24, 180),
+      const Offset(0, -650),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('follow-teacher-bar')), findsOneWidget);
+    expect(live.followTeacher, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
   testWidgets('竖屏逐页显示PPT及该页题卡，不重复列出全部题目', (tester) async {
     final controller = _Controller(), live = _live();
     controller.classrooms[live.lesson.id] = live;

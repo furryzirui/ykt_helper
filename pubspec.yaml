@@ -1,7 +1,7 @@
 name: ykt_helper
 description: 雨课堂非官方辅助工具
 publish_to: none
-version: 1.2.0+23
+version: 1.2.2+25
 environment:
   sdk: '>=3.8.0 <4.0.0'
 dependencies:

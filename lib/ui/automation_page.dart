@@ -1302,70 +1302,73 @@ class _AutomationPageState extends State<AutomationPage>
                             ),
                         ],
                       ],
-                      Padding(
-                        key: const ValueKey('input-aiRequestInterval'),
-                        padding: const EdgeInsets.only(top: 16, bottom: 8),
-                        child: TextField(
-                          key: const ValueKey('field-aiRequestInterval'),
-                          enabled: !_disabled,
-                          controller: _field(
-                            'aiRequestInterval',
-                            '${settings.aiRequestIntervalSeconds}',
+                      if (settings.autoAnswer &&
+                          settings.answerMode == AnswerMode.ai) ...[
+                        Padding(
+                          key: const ValueKey('input-aiRequestInterval'),
+                          padding: const EdgeInsets.only(top: 16, bottom: 8),
+                          child: TextField(
+                            key: const ValueKey('field-aiRequestInterval'),
+                            enabled: !_disabled,
+                            controller: _field(
+                              'aiRequestInterval',
+                              '${settings.aiRequestIntervalSeconds}',
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: const InputDecoration(
+                              labelText: 'AI 请求间隔',
+                              suffixText: '秒',
+                              helperText: '上次请求完成的等待时间，若请求出现429错误可适当调高',
+                              helperMaxLines: 3,
+                              prefixIcon: Icon(Icons.hourglass_bottom_rounded),
+                            ),
+                            onChanged: (value) => _edit(
+                              () => settings.aiRequestIntervalSeconds =
+                                  int.tryParse(value) ?? -1,
+                              text: true,
+                            ),
+                            onEditingComplete: () {
+                              FocusScope.of(context).unfocus();
+                              unawaited(_flushSaves());
+                            },
                           ),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: const InputDecoration(
-                            labelText: 'AI 请求间隔',
-                            suffixText: '秒',
-                            helperText: '上次请求完成的等待时间，若请求出现429错误可适当调高',
-                            helperMaxLines: 3,
-                            prefixIcon: Icon(Icons.hourglass_bottom_rounded),
-                          ),
-                          onChanged: (value) => _edit(
-                            () => settings.aiRequestIntervalSeconds =
-                                int.tryParse(value) ?? -1,
-                            text: true,
-                          ),
-                          onEditingComplete: () {
-                            FocusScope.of(context).unfocus();
-                            unawaited(_flushSaves());
-                          },
                         ),
-                      ),
-                      Padding(
-                        key: const ValueKey('input-aiMaxRetries'),
-                        padding: const EdgeInsets.only(top: 8, bottom: 8),
-                        child: TextField(
-                          key: const ValueKey('field-aiMaxRetries'),
-                          enabled: !_disabled,
-                          controller: _field(
-                            'aiMaxRetries',
-                            '${settings.aiMaxRetries}',
+                        Padding(
+                          key: const ValueKey('input-aiMaxRetries'),
+                          padding: const EdgeInsets.only(top: 8, bottom: 8),
+                          child: TextField(
+                            key: const ValueKey('field-aiMaxRetries'),
+                            enabled: !_disabled,
+                            controller: _field(
+                              'aiMaxRetries',
+                              '${settings.aiMaxRetries}',
+                            ),
+                            keyboardType: TextInputType.number,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            decoration: const InputDecoration(
+                              labelText: 'AI 重试次数',
+                              suffixText: '次',
+                              helperText: '请求限流后的重试次数，0 表示不重试',
+                              helperMaxLines: 3,
+                              prefixIcon: Icon(Icons.replay_rounded),
+                            ),
+                            onChanged: (value) => _edit(
+                              () => settings.aiMaxRetries =
+                                  int.tryParse(value) ?? -1,
+                              text: true,
+                            ),
+                            onEditingComplete: () {
+                              FocusScope.of(context).unfocus();
+                              unawaited(_flushSaves());
+                            },
                           ),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
-                          decoration: const InputDecoration(
-                            labelText: 'AI 重试次数',
-                            suffixText: '次',
-                            helperText: '请求限流后的重试次数，0 表示不重试',
-                            helperMaxLines: 3,
-                            prefixIcon: Icon(Icons.replay_rounded),
-                          ),
-                          onChanged: (value) => _edit(
-                            () => settings.aiMaxRetries =
-                                int.tryParse(value) ?? -1,
-                            text: true,
-                          ),
-                          onEditingComplete: () {
-                            FocusScope.of(context).unfocus();
-                            unawaited(_flushSaves());
-                          },
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),

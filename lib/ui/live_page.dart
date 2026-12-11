@@ -425,16 +425,23 @@ class _LivePageState extends State<LivePage> {
               live.currentPresentation!.title,
               style: Theme.of(context).textTheme.titleMedium,
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('跟随教师翻页'),
-              value: live.followTeacher,
-              onChanged: (value) =>
-                  widget.controller.followTeacher(live, value),
-            ),
           ],
         ],
       ),
+    ),
+  );
+
+  Widget _followTeacherBar(LiveClass live) => Card(
+    key: const ValueKey('follow-teacher-bar'),
+    margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+    child: SwitchListTile(
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      title: const Text('跟随教师翻页'),
+      value: live.followTeacher,
+      onChanged: live.ended
+          ? null
+          : (value) => widget.controller.followTeacher(live, value),
     ),
   );
 
@@ -772,10 +779,17 @@ class _LivePageState extends State<LivePage> {
             ),
           ],
         ),
-        body: LayoutBuilder(
-          builder: (context, constraints) => useWideClassroom(constraints)
-              ? _wideLive(live, constraints)
-              : _mobileLive(live),
+        body: Column(
+          children: [
+            _followTeacherBar(live),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) => useWideClassroom(constraints)
+                    ? _wideLive(live, constraints)
+                    : _mobileLive(live),
+              ),
+            ),
+          ],
         ),
       );
     },

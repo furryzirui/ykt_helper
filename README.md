@@ -2,7 +2,7 @@
 
 雨课堂辅助工具，支持普通、荷塘、长江、黄河服务端，以及 Android、Windows 和 iOS。
 
-**稳定版 1.2.0** · [下载安装包](https://github.com/furryzirui/ykt_helper/releases/latest) · [GPL-3.0](LICENSE)
+**稳定版 1.2.2** · [下载安装包](https://github.com/furryzirui/ykt_helper/releases/latest) · [GPL-3.0](LICENSE)
 
 ## 功能
 

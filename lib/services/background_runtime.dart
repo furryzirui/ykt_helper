@@ -73,6 +73,19 @@ class BackgroundRuntime {
               _listener?.call(state);
             },
     );
+    if (listener != null) {
+      // The native service can start before the Dart channel is listening and
+      // its initial stateChanged event may then be lost. Read the current
+      // state after installing the handler so headless automation adopts the
+      // already-running service instead of pausing until the Activity resumes.
+      unawaited(
+        status().then((state) {
+          if (state != null && identical(_listener, listener)) {
+            listener(state);
+          }
+        }),
+      );
+    }
   }
 
   Map<String, Object?> get _arguments => {

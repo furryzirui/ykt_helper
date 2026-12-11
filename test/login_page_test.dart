@@ -73,10 +73,8 @@ void main() {
           home: LoginPage(controller: controller),
         ),
       );
-      expect(find.byKey(const ValueKey('login-server')), findsOneWidget);
-      expect(find.byType(SegmentedButton<int>), findsNothing);
-      expect(api.creates, 0);
-      await tester.tap(find.byKey(const ValueKey('confirm-login-server')));
+      expect(find.byKey(const ValueKey('login-server')), findsNothing);
+      expect(find.byType(SegmentedButton<int>), findsOneWidget);
       await tester.pump();
       expect(api.creates, 1);
       final qr = find.text('二维码'),
@@ -125,7 +123,6 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(home: LoginPage(controller: controller)),
     );
-    await tester.tap(find.byKey(const ValueKey('confirm-login-server')));
     await tester.pump();
     expect(standard.creates, 1);
     await tester.tap(find.byKey(const ValueKey('change-login-server')));
@@ -158,6 +155,22 @@ void main() {
     await tester.pump();
     expect(_field('手机号或邮箱'), findsOneWidget);
     expect(identical(controller.api, selected), isTrue);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
+  testWidgets('新登录默认选择普通雨课堂服务端', (tester) async {
+    final controller = AppController(
+      api: _LoginApi(),
+      store: _Store(),
+      startTimers: false,
+      connectSockets: false,
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: LoginPage(controller: controller)),
+    );
+    expect(find.byKey(const ValueKey('login-server')), findsNothing);
+    expect(find.byType(SegmentedButton<int>), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
